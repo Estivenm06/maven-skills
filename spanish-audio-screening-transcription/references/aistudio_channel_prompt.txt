@@ -1,0 +1,12 @@
+Listen to the attached audio file only ({FILE}, about {DURATION} seconds, channel {CHANNEL} of a two-channel phone call; one main speaker). Do not use any outside text.
+
+PART A. Transcribe the WHOLE file verbatim in Latin American Spanish (not Mexican unless the speech is Mexican). One line per utterance, format: [start-end] text. Times are seconds from file start, one decimal, in order across the whole file. Start a new line at pauses longer than about 0.7 s. Keep fillers (eh, mm, este, ajá), repetitions, false starts, cut-off words with a trailing hyphen, and regional forms (pa', ta'). Use opening ¿ and ¡. Write numbers as words. Use only these tags, in square brackets: [laugh] [cry] [cough] [throat_clear] [sigh] [sneeze] [hiccup] [burp] [gasp] [breath] [gag] [melodic_vocalization] [yell] [cheer] [boo] [other_vocalization] [unintelligible] [code_switch]. Write [OTHER VOICE] on its own timestamped line for any second voice. Never invent speech; if you cannot hear words use [unintelligible].
+
+PART B. After the transcript write the heading "Part B" and answer each item with a verdict (present / absent / uncertain) and timestamped evidence:
+1. Any other speaker, even briefly (extra speaker yes/no).
+2. Profanity, violence, illegal drugs, sexual content, hate.
+3. Child voice, including faint background.
+4. Channel bleed, TTS/AI voice, pre-recorded media.
+5. Speaker sex (male/female) and the closest specific dialect/accent.
+6. 3 to 9 topics, each with one English sentence.
+7. Whether the entire file was reviewed.
