@@ -16,12 +16,12 @@
  *   node maven-cli.js start        - Clicks Start button on dashboard
  */
 
-const { chromium } = require('/home/luigiwonka/.local/share/mise/installs/npm-playwright/1.64.1/node_modules/playwright');
-const fs = require('fs');
-const path = require('path');
+const { chromium } = require('playwright');
+const path = require('node:path');
+const os = require('node:os');
 
-const CDP_URL = 'http://localhost:9222';
-const SCREENSHOT_PATH = '/tmp/maven_task.png';
+const CDP_URL = process.env.MAVEN_CDP_URL || 'http://localhost:9222';
+const SCREENSHOT_PATH = path.join(os.tmpdir(), 'maven_task.png');
 
 async function getMavenPage() {
   const browser = await chromium.connectOverCDP(CDP_URL);

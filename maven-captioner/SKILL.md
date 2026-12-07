@@ -3,7 +3,7 @@ name: maven-captioner
 description: Autonomous controller for Appen Maven Oberon Image Captioning tasks. When invoked, it automatically takes full control of the entire captioning workflow from start to Session 20 without needing step-by-step instructions.
 version: 1.1.0
 license: MIT
-compatibility: Linux desktop with Brave running with `--remote-debugging-port=9222`.
+compatibility: Windows, macOS or Linux with Node.js and a Chromium browser exposing a local CDP endpoint.
 metadata:
   tags: maven captioning automation playwright
 ---
@@ -11,6 +11,12 @@ metadata:
 # Maven Captioner Skill
 
 > **Trigger**: Whenever the user invokes this skill (or asks to work on Maven/Oberon captioning), **run the entire automation loop immediately**. Do not stop to ask questions between units unless unresolvable user input is required.
+
+## Setup
+
+Run `npm install --omit=dev` in this skill's directory. The CLI attaches to an existing Chromium session at `http://localhost:9222`; set `MAVEN_CDP_URL` for another endpoint. It does not launch a browser or copy login credentials. The omp browser relay is a separate connection and does not require CDP.
+
+Follow the repository-wide safety rules: do not run submission, skipping, reporting or release commands. Setup alone does not authorize task actions or third-party uploads.
 
 ## Autonomous Execution Loop
 
@@ -34,7 +40,7 @@ When this skill is called:
    ```bash
    node ~/.agents/skills/maven-captioner/scripts/maven-cli.js capture
    ```
-   Inspect `/tmp/maven_task.png`.
+   Inspect the `screenshotPath` returned by the command (the system temporary directory).
 
 3. **Draft Captions (Strict Guidelines + Anti-AI Writing)**:
    - **Short Caption**: 1 sentence, strictly 6–20 words (max 25). Factual main subject, setting, and visible static state.
