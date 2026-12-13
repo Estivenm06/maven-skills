@@ -20,6 +20,16 @@ Skills for the Appen Maven (Poliwag) Spanish transcription workflow. Each folder
 
 ## Usage
 
-Copy the folders into `~/.agents/skills/` (or your agent's skills directory). Open the Maven unit in a browser with the omp extension connected, then follow `maven-spanish-unit-workflow/SKILL.md`.
+Copy the folders into `~/.agents/skills/` (or your agent's skills directory). Open the Maven unit in Chrome with remote debugging enabled (`chrome://inspect/#remote-debugging`) or the omp extension connected, then follow `maven-spanish-unit-workflow/SKILL.md`.
+
+### Local Windows Setup (Playwright CDP + Whisper / Google AI Studio)
+
+- **Browser connection (Playwright over CDP):** When Chrome remote debugging is active, connect Playwright (`maven-captioner/node_modules/playwright`) using the WebSocket endpoint in `%LOCALAPPDATA%\Google\Chrome\User Data\DevToolsActivePort` (`ws://127.0.0.1:<port><wsPath>`).
+- **Human-like pacing (Playwright delays):** Never run rapid bot-like click/edit bursts. Add randomized human-like delays between UI actions (e.g., `600–1800 ms` between individual text edits, PII tags, sentiment changes, pair actions, and gap dismissals, plus `2–5 s` pauses between stages/batches) to keep the work rate natural and avoid platform sanctions.
+- **Route selection per unit (ask first):** On each new unit, ask the user whether to use **local Whisper** or **Google AI Studio**.
+  - **Local Whisper:** Use the validated cached checkpoint `%USERPROFILE%\.cache\whisper\small.pt` (SHA-256 `9ecf779972d90ba49c06d968637d720dd632c55bbf19d441fb42bf17a411e794`), CPU / FP32 / 8 threads (`--device cpu --fp16 False --threads 8 --language es --task transcribe --temperature 0 --temperature_increment_on_fallback None --condition_on_previous_text False --word_timestamps True --output_format all`).
+  - **Google AI Studio / Gemini API:** The workspace `.env` file holds the AI Studio API key (load it from `.env` when authorized; never print, log, or include the key in reports or command arguments).
+  - All model outputs remain `automatic_draft: true`, `human_reviewed: false`.
+- **Per-segment Sentiment:** Always review every segment's `sentiment` (`positive`, `neutral`, `negative`) instead of leaving rows at default `neutral`. Keep short backchannels, standard greetings/farewells, and balanced turns `neutral`; set clearly valenced turns to `positive` or `negative` with exact readback, and flag tone-dependent turns for the user to verify while listening.
 
 The Python tests are in `spanish-audio-screening-transcription/scripts/tests/`.

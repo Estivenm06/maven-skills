@@ -1,0 +1,5 @@
+.env
+node_modules/
+poliwag-unit-*/
+__pycache__/
+*.pyc
