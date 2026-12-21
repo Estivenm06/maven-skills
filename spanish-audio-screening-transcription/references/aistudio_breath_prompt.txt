@@ -1,0 +1,7 @@
+Listen to the attached audio file only ({FILE}, about {DURATION} seconds, channel {CHANNEL} of a two-channel phone call, one main speaker). Do not use any outside text.
+
+Task: find every AUDIBLE BREATH (inhalation or exhalation that can be heard) in the whole file. For each one write one line in this exact format:
+[start-end] <the three or four words spoken right before the breath, verbatim> [breath] <the three or four words spoken right after the breath, verbatim>
+Times are seconds from file start, one decimal, in order. Copy the surrounding words exactly as spoken, keeping fillers (este, eh, mm) and repetitions as separate words, with no dashes, hyphens or ellipses. Only list breaths you can actually hear; never guess. If the breath comes before the first word of a turn, write START in place of the preceding words; if after the last word of a turn, write END in place of the following words.
+
+After the list, write "Total breaths:" with the count, and state whether the entire file was reviewed.
