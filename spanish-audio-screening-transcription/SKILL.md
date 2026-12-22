@@ -85,6 +85,7 @@ Whisper cannot supply speaker count, sex/gender, accent or topics reliably; thos
 
 ## 5. Verbatim transcription rules
 Word-for-word Latin American Spanish (excluding Mexico). Preserve colloquialisms and dialect forms (`vos`, `ta`, `re`, `mina`, `che`), repetitions, false starts. Numbers/dates/money/percentages as words. Spanish punctuation with `¿ ¡`. Tags only (18): `[laugh] [cry] [cough] [throat_clear] [sigh] [sneeze] [hiccup] [burp] [gasp] [breath] [gag] [melodic_vocalization] [yell] [cheer] [boo] [other_vocalization] [unintelligible] [code_switch]`. Model text is a draft; models normalize and drop disfluencies, so compare, do not copy blindly.
+Reviewer-mandated details (Guidelines v1.6): stutters and false starts as separate repeated tokens with NO hyphens or dashes (`yo yo yo quiero`, never `yo- yo-`); keep speech-adjacent sounds as approved tags inside the segment, never delete them; never summarize, transcribe exactly as spoken; PII tags only for identifying data, not brands or famous people in general conversation; topic notes written in English.
 Whisper output is a wording draft under these rules: keep original tags/repetitions/fillers it omitted; do not convert its numerals or punctuation without explicit reconciliation.
 
 ## 6. Platform alignment & blockers
