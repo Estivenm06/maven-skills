@@ -4,7 +4,7 @@ Skills for the Appen Maven (Poliwag) Spanish transcription workflow. Each folder
 
 | Skill | Purpose |
 |---|---|
-| `maven-spanish-unit-workflow` | Master checklist per unit: guidelines, screening, blocker clearing, audit, persistence, report. Start here. |
+| `maven-spanish-unit-workflow` | Master checklist per unit: guidelines, screening, blocker clearing, audit, persistence, report. Start here. Section 6 holds the reviewer-feedback checklist. |
 | `spanish-audio-screening-transcription` | AI Studio screening routes, verbatim transcription rules, Maven UI facts. Includes `scripts/` (extract audio, AI Studio review, reconcile) and `references/` prompts. |
 | `spanish-transcription-review` | Live-edit gate, boundary review, blocker clearing, reporting. |
 | `maven-spanish-unit-workflow` §6a | QA rework lessons: dashes and ellipses, breath-only AI Studio pass, mandatory sentiment, accent (es-MX exception), AI Studio model selection. |
@@ -20,6 +20,19 @@ Skills for the Appen Maven (Poliwag) Spanish transcription workflow. Each folder
 - Read the in-page Instructions panel fresh for every unit; the panel wins over the skills.
 - Apply the Poliwag Contributor Guidelines v1.7 (`maven-spanish-unit-workflow/references/poliwag-guidelines/poliwag-guidelines-v1.7.md`, summarised in `maven-spanish-unit-workflow/SKILL.md` §0a) on every unit. Order of authority: live panel > guidelines > skills.
 - Disfluencies are separate repeated tokens: `m m m mamá`, `ro rutina`. Never put dashes or ellipses in a transcript (QA, Step 1 Guidelines). Tag audible breaths with `[breath]`.
+
+## Scripts (`spanish-audio-screening-transcription/scripts/`)
+
+| Script | Use |
+|---|---|
+| `scan_unit.py` | Pre-submit scan of a snapshot: dashes, segments under 2 s, PII and proper-noun spelling variants. |
+| `vocal_scan.py` | Audio scan for sounds outside any own-channel row (missed vocalizations, short boundaries). |
+| `aistudio_review.py` | Plans blocker-clearing actions from AI Studio channel transcripts. |
+| `extract_audio.js` | Dumps the decoded channel WAVs from the open Maven tab. |
+
+## Editing the skills
+
+`~/.agents/skills/` is what the agent loads. This folder is the export. Edit one, then copy to the other and rebuild `skills.zip`, so the two never drift.
 
 ## Usage
 

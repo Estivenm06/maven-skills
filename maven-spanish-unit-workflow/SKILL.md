@@ -20,6 +20,7 @@ All AI output is `automatic_draft: true`, `human_reviewed: false`. Never Submit,
    - Numbers always as words; stutters as separate words; abbreviations without dots; square-bracket tags only (`(laugh)` blocks submit); PII tagged `{name|Ada}` as the platform shows it; speaker-0 is the first voice heard; an extra speaker's brief remarks get their own turn.
    - Timing: >0.2 s silence at an edge is a warning; >2 s at an edge or inside a segment blocks; same speaker must not overlap and should be >=2 s apart (merge, or dismiss if separate turns).
    - Must hear >=90% of each channel before submit (user's job).
+   - Reviewer feedback: see section 6. These are mandatory checks before every submit.
    - **QA note: disfluencies, dashes, ellipses and tags (Step 1 Guidelines; unit 8d7a30d5, task b34c09f4).** Apply all four points to every row on both channels.
      1. **Stutters and false starts are separate repeated tokens.** Write each repeated sound or word as its own token, separated by spaces. Never join them with dashes: `m m m mamá` (not `m-m-m-mamá`), `yo yo yo no sé`, `ro rutina` (not `ro- rutina`).
      2. **Remove every dash and ellipsis from the original text.** This covers trailing `-` (`quería- quiero` → `quería quiero`), leading or trailing `...` and `…` (`rutina- ...porque` → `rutina porque`), and `-`, `–` or `—` used as separators. Keep the cut-off fragment as its own token; never delete it. Legitimate word-internal hyphens, such as loanwords, stay. After the pass, scanning both channels for `-`, `–`, `—`, `...` and `…` outside PII marks must return nothing.
@@ -105,6 +106,11 @@ Full text: `references/poliwag-guidelines/poliwag-guidelines-v1.7.md`. The page 
 - When rules seem to conflict, re-read the relevant section, then ask the user, who can contact the project specialist at poliwagproject@appen.com.
 - Audio that won't play or is in the wrong language goes to the Technical Error panel, after waiting at least 1 minute. That panel is the user's action.
 
+## 0b. QA redo units (banner "QA asked you to redo this unit")
+1. Read the banner text above `Session 0` in the outer page (`mv.text()`, from "QA asked you to redo" up to "Session"). Save it as `<run>/qa_note.txt`. It is the reviewer's verdict on THIS unit and outranks generic checks.
+2. Turn every line into a checklist item for section 6. Example: a note about missing vocalization tags or boundaries that cut off vocalizations means run the vocalization audit (section 6, item 3b) on both channels and fix every uncovered sound.
+3. A redo unit keeps earlier work (rows, tags, topics, overruled flags). Re-check it, do not rebuild it. Report each QA line with what was changed for it.
+
 ## 1. Identify the unit (read-only)
 - Borrow the user's signed-in tab through the browser relay; do not navigate it to reconnect. Confirm `Unit <uuid>` and the current decoded recording. **The same UUID can serve replacement audio.** Bind each artifact to its lane, duration and SHA-256 of the decoded source before reuse or live edits. A changed duration or hash means a fresh private run directory and fresh evidence, not reconciliation against the prior recording.
 - Snapshot rows (`.pw-seg[data-idx]`, fields via `[data-field=channel|start|end|speakerIdx|sentiment|language]`, `.pw-seg-text`, flags `li.pw-flag` with `[data-action]`), section issues (`.pw-section-issue`) and `.pw-validation-count`.
@@ -137,7 +143,29 @@ Clip-pack route (`spanish-audio-screening-transcription` 1b): clips = row interv
 - Final report: guidelines read (source), screening verdicts per channel, decision and who clicked what, blockers/warnings before to after, every changed row old to new, unresolved list, save acknowledgement, Drive notice, statement that evidence is automatic, not listener review.
 - Standing requirement: compare drafts with the live page read-only; report per-row differences plus current blockers.
 
-## 6. QA rework and separate playback
+## 6. Reviewer feedback checklist (mandatory before submit)
+Source: reviewer notes on three prior units (Guidelines v1.6). Each item cites the guideline step the reviewer named.
+1. Verbatim, never summary (Step 1). Transcribe every word exactly as spoken, including repetitions, fillers and false starts. A transcript that condenses speech fails. Compare each row's length to its audio duration.
+2. Stutters and false starts (Step 1, item 6): separate repeated tokens (`yo yo yo quiero`), NO hyphens or dashes anywhere for disfluencies (`yo- yo` is wrong). Scan every row for `-`, `–`, `—` and remove them from disfluencies.
+3. Speech-adjacent sounds (Step 1, item 9): listen to each channel for laughs, coughs, breaths etc. and keep/add the approved tag (`[laugh]`, `[cough]`, ...) inside the segment. Never delete these sounds; segment them, do not remove them.
+3b. Vocalization audit. AI Studio full-channel runs miss most breaths and sighs (18 `[breath]` heard against 97 already in the rows), so they cannot prove a tag is missing. Do this instead:
+   - `scripts/vocal_scan.py --snapshot S --ch0 ch0.wav --ch1 ch1.wav --out vocal.json` lists sounds on a channel outside all its own rows and louder than the other channel (not bleed), with the row before and after.
+   - Type each event with an exact-clip pack (event +-0.5 s, <=12 clips per pack, one send per pack, `references/aistudio_clip_pack_prompt.txt` plus "tag every breath, sigh, laugh, cough and throat clear").
+   - Fix: event within ~0.5 s of a same-channel row edge: move that edge to cover it and add the clip's tag at that end of the text. Event far from rows: add a segment with the tag only. Clip says `[silence]` or only speech from the other side: leave it and record it.
+   - After each edit check blocking did not rise (an extended edge can create ">0.2 s silence" warnings or ">2 s" blockers); on a new blocker undo and record it.
+4. Segment arrangement: no segment shorter than 2 s. Merge same-speaker segments under 2 s with their neighbour (`merge-gap`). Fix this even when the validator only warns. Re-read the merged text so no words are lost.
+   - Row button `Merge ↓` ("Merge with next segment") joins the NEXT ROW IN THE LIST, which mixes both channels by time. Use it only when the next list row is the same channel; verify by `(channel,start)` before clicking.
+   - The platform measures silence inside the merged segment from the audio, not from the row gap: a 1.88 s row gap became "2.1 s of silence … split here" (blocker). After every merge re-read the count; if blocking rose click the `Undo` button (title "Undo merge") and keep the pair. Pairs under ~1.5 s apart usually merge cleanly.
+   - Lone backchannels ("Sí.", "Okay.") 3 s or more from the next same-speaker turn cannot be merged without a >2 s blocker; leave them and list them in the report.
+5. Topics (Step 6, item 3): for every topic write in its note box what was said about it, in English, whatever language is spoken. Fill the metadata topic field in English.
+6. PII (Step 8): check PII tags are present for real personal data. Do NOT tag publicly available information that does not identify the speaker or anyone personally: brand names, famous people or singers named in general conversation. Remove any such tag.
+6a. PII conflict, decided by the user: the panel says tag every named place, the reviewer says do not tag public information that identifies nobody. Place names in general talk (Mesopotamia, Grecia, África, Hawái) stay untagged. Places tied to a person (where someone lives, works, was born) are tagged.
+6b. Consistency (reviewer): one participant = one PII tag spelling across the whole file (`{name|Elian}` and `{name|Eliana}` together fails). Proper nouns such as city names (`Arequipa`) spelled the same as earlier mentions. Pick the spelling the audio supports and apply it to every occurrence. Interjection spelling is consistency too: user choice "Okay" (not "Okey") everywhere; one spelling for repeated slang ("Sipi").
+6c. Topic notes: English sentences that state only what was said, no dashes, no claims the speakers did not make.
+7. Run `spanish-audio-screening-transcription/scripts/scan_unit.py --snapshot <snapshot.json> --out scan.json` (read-only; lists dashes, segments under 2 s with a merge candidate, and PII/proper-noun spelling variants). Fix every finding, rescan until clean.
+8. Record in `report.md` the result for each of items 1-6 and the final scan (rows touched, rows checked).
+
+### QA rework and separate playback
 - **QA delivery checklist (for the user's submission):** Review every required panel even when Maven shows zero blockers. In **Speaker Metadata**, verify speaker/channel assignments, required fields and the extra-speaker answer against evidence. In **Topics**, verify each selected topic and its required note against the conversation; a populated panel is not a verified panel. Across both channels, check disfluency formatting, per-segment sentiment (`positive`/`neutral`/`negative`), missing turns, sound tags and PII annotations against the audio and current instructions. Confirm that the user has listened to at least 90% of each channel and that Maven's listening gates have cleared. Report any incomplete panel or unresolved item instead of marking it verified.
 - Expand **All issues** for the detailed list. Section summaries, red row flags, delivery-wide warnings and listening gates are different. A duplicated split can inflate the characters-per-second and delivery totals; fix the text allocation, not the metric.
 - A silence split can copy the entire original transcript into both children. Confirm identical text and lineage; use the exact left/right intervals and the gap/context to locate the text break. Replace both texts without losing words, stutters or tags. If the user already split the row, fixing duplicate text does not authorize moving the cut. If the gap and context disagree about a vocal tail, leave its timing unresolved.
@@ -170,6 +198,14 @@ Do every item below in a QA rework, even when QA names only one issue. Missing a
    - Close the settings sidebar (Escape, or click `.sidebar-overlay`) before clicking **Insert images, videos, audio, or files**; otherwise the overlay intercepts the click.
    - Upload is ready when the page shows the file name plus `30,386 tokens` (for about 950 s of audio).
 7. **Validate AI Studio timestamps.** One channel returned times up to 1545 s on a 949 s file. Such a run fails timing validation. Use it only for word-anchored evidence such as wording or tag positions, and report it.
+
+## Maven UI facts (Dec 2026 panel)
+- Row `[data-action]` controls: `play`, `set-start-playhead`, `set-end-playhead`, `toggle-editor-size`, `split`, `merge` (Merge ↓), `delete` (✕), `pii-menu`. Text is a `textarea.pw-seg-text`; times are `input[data-field=start|end]`.
+- Text edit: focus the textarea and `select()` in `frame.evaluate`, then `page.keyboard.sendCharacter(new)` and `press('Tab')` in `tab.run`; read back the value.
+- Page-level `Undo` / `Redo` buttons sit next to Split at playhead; their title names the last action ("Undo merge").
+- The captured `save-draft` body can be empty. Report the 200 and say the body was not visible.
+- No "Heard N%" lines in `.pw-section-issue` means both channels passed the listening requirement.
+- AI Studio send key: `tab.press('Control+Enter')` works; Puppeteer `page.keyboard.press('Control+Enter')` throws "Unknown key".
 
 ## 7. Never
 Submit/Skip/Release/Report; edit counters; click screening controls unasked; invent wording; delete unconfirmed rows; retry failed provider requests without new authorization; claim human review; reuse evidence from a different recording.
