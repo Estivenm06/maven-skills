@@ -3,7 +3,7 @@ name: maven-captioner
 description: Controller for Appen Maven Oberon Image Captioning tasks (regular and dense-text batches). When invoked, it runs the captioning loop through the omp browser relay, following the Project Origami guidelines and the reviewer feedback in references/rules_summary.md.
 version: 2.0.0
 license: MIT
-compatibility: omp eval with the browser relay (omp extension on in Brave). maven-cli.js needs Brave started with --remote-debugging-port=9222 and is a fallback only.
+compatibility: omp eval with the browser relay (omp extension on in the browser). maven-cli.js is a fallback for Windows, macOS or Linux; it needs Node.js and a Chromium browser exposing a local CDP endpoint.
 metadata:
   tags: maven captioning automation relay
 ---
@@ -13,6 +13,12 @@ metadata:
 > **Trigger**: user invokes this skill or asks to work on Maven/Oberon captioning. Run the loop below; stop and ask only on the stop conditions.
 
 Read `references/rules_summary.md` before the first unit of a session (guidelines + every reviewer note). Full guidelines: `~/Projects/image_captioning_guidelines.md`, `~/Projects/1. The Basics – Commonly Missed Requirements.md`, plus the checklist, common-issues and good-vs-bad files in `~/Projects/`. Dense-Text Guidelines live on the CrowdGen project page; no local copy.
+
+## Setup (fallback CLI only)
+
+Run `npm install --omit=dev` in this skill's directory. The CLI attaches to an existing Chromium session at `http://localhost:9222`; set `MAVEN_CDP_URL` for another endpoint. It does not launch a browser or copy login credentials. The omp browser relay is a separate connection and does not require CDP.
+
+Setup alone does not authorize task actions or third-party uploads.
 
 ## Loop (omp eval, JS)
 
