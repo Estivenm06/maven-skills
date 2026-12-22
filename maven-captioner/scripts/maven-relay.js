@@ -113,26 +113,35 @@ export async function fill(mv, { detailed, short, issue = "N", tags = [] }) {
   return { detailedOk: d === detailed, shortOk: s === short, words: { detailed: detailed.trim().split(/\s+/).length, short: short.trim().split(/\s+/).length } };
 }
 
+async function verdictText(F) {
+  const t = await F.evaluate(() => document.body.innerText);
+  const i = t.indexOf("Validate Captions");
+  return i < 0 ? "" : t.slice(i, i + 900).split("Describe the visible")[0].trim();
+}
+
 // Click Validate Captions and wait for the verdict.
 // -> { valid, retryable, message }. retryable = provider/auth error (validation never ran).
+// A verdict from an earlier run stays on the page until the new run starts, so text equal to
+// the pre-click text counts only after the page was seen to change.
 export async function validate(mv, timeoutMs = 120000) {
   const F = frame(mv);
+  const before = await verdictText(F);
   await F.evaluate(() => [...document.querySelectorAll("button")].find((b) => /Validate Captions/.test(b.innerText)).click());
   const end = Date.now() + timeoutMs;
-  await sleep(2500);
+  let changed = false;
   while (Date.now() < end) {
-    const t = await F.evaluate(() => document.body.innerText);
-    const i = t.indexOf("Validate Captions");
-    const seg = t.slice(i, i + 900).split("Describe the visible")[0].trim();
-    if (!/Validating/.test(seg) && /✅|❌|⚠️/.test(seg)) {
+    const seg = await verdictText(F);
+    changed ||= seg !== before;
+    if (changed && !/Validating/.test(seg) && /✅|❌|⚠️/.test(seg)) {
       return { valid: /✅/.test(seg), retryable: /Validation did not complete|Error 4\d\d|Error 5\d\d/.test(seg), message: seg.replace(/^Validate Captions\s*/, "") };
     }
-    await sleep(2000);
+    await sleep(changed ? 1000 : 100);
   }
-  return { valid: false, retryable: true, message: "timeout waiting for validation" };
+  return { valid: false, retryable: true, message: changed ? "timeout waiting for validation" : "no new verdict appeared after the click" };
 }
 
 // Wait until at least minSeconds elapsed on the unit, then click Submit once.
+// status is null when no submit POST from this click was seen; it never reports an earlier unit's POST.
 export async function submit(mv, minSeconds = 180) {
   for (;;) {
     const s = await status(mv);
@@ -143,9 +152,14 @@ export async function submit(mv, minSeconds = 180) {
   const btn = await F.evaluate(() => { const b = document.querySelector("#submit-btn"); return b ? { disabled: b.disabled, text: b.innerText.trim() } : null; });
   if (!btn) throw new Error("#submit-btn not found");
   if (btn.disabled) throw new Error("Submit is disabled: " + btn.text);
+  const isSubmit = (r) => /\/submit$/.test(r.url) && r.method === "POST";
+  const lastSeq = Math.max(0, ...(await mv.requests()).filter(isSubmit).map((r) => r.seq));
   await F.evaluate(() => document.querySelector("#submit-btn").click());
-  await sleep(6000);
-  const req = (await mv.requests()).filter((r) => /\/submit$/.test(r.url) && r.method === "POST").at(-1);
+  let req;
+  for (let i = 0; i < 30 && req?.status == null; i++) {
+    await sleep(1000);
+    req = (await mv.requests()).filter((r) => isSubmit(r) && r.seq > lastSeq).at(-1);
+  }
   return { status: req?.status ?? null, after: await status(mv) };
 }
 

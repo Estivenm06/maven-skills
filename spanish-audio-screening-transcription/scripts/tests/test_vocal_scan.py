@@ -26,6 +26,13 @@ def test_uncovered_own_sound_found_and_bleed_and_covered_ignored():
     assert e["prev"]["idx"] == 0 and e["next"]["idx"] == 1
 
 
+def test_digital_silence_does_not_flag_hiss_but_keeps_real_sound():
+    own = db_track(10, loud=[(3.0, 7.0)], level=-75.0, floor=-180.0)
+    own[800:850] = -30.0
+    ev = events([], own, db_track(10, floor=-180.0), 0)
+    assert [(e["start"], e["end"]) for e in ev] == [(8.0, 8.5)]
+
+
 def test_too_short_event_ignored():
     rows = [{"idx": 0, "ch": 0, "start": 0.0, "end": 1.0, "text": "sí"}]
     ev = events(rows, db_track(5, loud=[(2.0, 2.1)]), db_track(5), 0)

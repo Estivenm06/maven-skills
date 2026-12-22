@@ -4,7 +4,8 @@
 QA rejects units for missing vocalization tags and for segment boundaries that
 cut vocalizations off. AI Studio full-channel runs under-report breaths and
 sighs, so this script checks the audio itself: 10 ms RMS frames that are
---thr dB above the channel's noise floor (20th percentile) and --dom dB louder
+--thr dB above the channel's noise floor (20th percentile, never below
+FLOOR_MIN_DB so digital silence cannot make hiss look loud) and --dom dB louder
 than the other channel (so not bleed), outside every own-channel row
 (+-margin), grouped into events of at least --minlen seconds.
 
@@ -25,6 +26,7 @@ import wave
 import numpy as np
 
 HOP = 0.01
+FLOOR_MIN_DB = -85.0
 
 
 def load_db(path):
@@ -40,7 +42,7 @@ def load_db(path):
 def events(rows, own_db, other_db, ch, thr=35.0, dom=6.0, minlen=0.15, margin=0.1, bridge=5):
     n = min(len(own_db), len(other_db))
     own_db, other_db = own_db[:n], other_db[:n]
-    floor = float(np.percentile(own_db, 20))
+    floor = max(float(np.percentile(own_db, 20)), FLOOR_MIN_DB)
     cov = np.zeros(n, bool)
     own_rows = sorted((r for r in rows if r["ch"] == ch), key=lambda r: r["start"])
     for r in own_rows:
