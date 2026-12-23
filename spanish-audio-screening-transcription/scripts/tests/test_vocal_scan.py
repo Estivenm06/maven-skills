@@ -26,6 +26,17 @@ def test_uncovered_own_sound_found_and_bleed_and_covered_ignored():
     assert e["prev"]["idx"] == 0 and e["next"]["idx"] == 1
 
 
+def test_sound_under_the_other_speaker_is_found_only_when_channels_are_separated():
+    rows = [{"idx": 0, "ch": 1, "start": 1.0, "end": 9.0, "text": "habla"}]
+    other = db_track(10, loud=[(1.0, 9.0)], level=-20.0)
+    separated = db_track(10, loud=[(1.0, 9.0)], level=-80.0)
+    separated[400:450] = -35.0  # breath, 15 dB below the other speaker
+    ev = events(rows, separated, other, 0)
+    assert [(e["start"], e["end"], e["masked"]) for e in ev] == [(4.0, 4.5, True)]
+    bleeding = db_track(10, loud=[(1.0, 9.0)], level=-27.0)  # other voice leaks in 7 dB down
+    assert events(rows, bleeding, other, 0) == []
+
+
 def test_digital_silence_does_not_flag_hiss_but_keeps_real_sound():
     own = db_track(10, loud=[(3.0, 7.0)], level=-75.0, floor=-180.0)
     own[800:850] = -30.0
