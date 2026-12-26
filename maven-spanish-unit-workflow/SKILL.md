@@ -105,6 +105,16 @@ Full text: `references/poliwag-guidelines/poliwag-guidelines-v1.7.md`. The page 
 - When rules seem to conflict, re-read the relevant section, then ask the user, who can contact the project specialist at poliwagproject@appen.com.
 - Audio that won't play or is in the wrong language goes to the Technical Error panel, after waiting at least 1 minute. That panel is the user's action.
 
+## 0b. QA rework lessons (unit 84f0ae14, 25 Dec 2026): verbatim, tags, consistency
+Apply on every unit, not only reworks. QA sent the unit back for all of these:
+1. **Remove all hyphens.** Same as §0.2 point 2: zero `-` `–` `—` after the pass.
+2. **Ellipses come in two forms: `…`/`...` and two periods `..`.** Remove both; scan for `\.{2,}` and `…`.
+3. **Use the tags the audio calls for**, especially `[other_vocalization]` and `[throat_clear]` (QA flagged both missing). Place each only where the sound is heard.
+4. **Verbatim pronunciation, never normalised:** `tonses` (not `Entonces`), `pus` (not `pues`), `na más` (not `nada más`), `tá` (not `está`). Do not complete clipped words. Keep grammar errors as spoken (`dijistes`). ASR (Whisper, AI Studio) normalises these, so a clean ASR word is not proof of the full form: check reduced forms by ear or with a verbatim-biased pass (`initial_prompt` containing the reduced forms) and clip duration.
+5. **Consistency:** the same spoken sound gets the same spelling throughout the file. Do not mix `Mhm` and `Ujú` for the same backchannel; pick the one actually said and use it everywhere it is said.
+6. **Spell by RAE.** Look up unfamiliar or foreign words in the RAE dictionary (dle.rae.es): `paparazi` (RAE), not `paparazzi`.
+7. **A word not in RAE is a code switch:** `hit` needs the Code-switch action (Step 4), not plain Spanish text.
+
 ## 1. Identify the unit (read-only)
 - Borrow the user's signed-in tab through the browser relay; do not navigate it to reconnect. Confirm `Unit <uuid>` and the current decoded recording. **The same UUID can serve replacement audio.** Bind each artifact to its lane, duration and SHA-256 of the decoded source before reuse or live edits. A changed duration or hash means a fresh private run directory and fresh evidence, not reconciliation against the prior recording.
 - Snapshot rows (`.pw-seg[data-idx]`, fields via `[data-field=channel|start|end|speakerIdx|sentiment|language]`, `.pw-seg-text`, flags `li.pw-flag` with `[data-action]`), section issues (`.pw-section-issue`) and `.pw-validation-count`.
